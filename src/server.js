@@ -18,9 +18,15 @@ import {
   MOONMATCH_COMMAND,
   ROULETTE_COMMAND,
   INVEST_COMMAND,
+  EVALUATE_COMMAND,
+  SMR_COMMAND,
 } from './commands.js';
 import { getCuteUrl } from './reddit.js';
 import { InteractionResponseFlags } from 'discord-interactions';
+import { 
+  evaluateMonster,
+  evaluateEncounter,
+ } from './evaluate.js';
 
 class JsonResponse extends Response {
   constructor(body, init) {
@@ -431,7 +437,56 @@ router.post('/', async (request, env) => {
         }
       }
 
-      
+      case EVALUATE_COMMAND.name.toLowerCase(): {
+        const opts = Object.fromEntries(interaction.data.options.map(o => [o.name, o.value]));
+        const { ac, hp, atk, dpr, save, caster } = opts;
+
+        const result = evaluateMonster(ac, hp, atk, dpr, save, caster);
+
+        return new JsonResponse({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: {
+            content: [
+              `📊 **Combat Evaluation**`,
+              `Defensive CR: ${result.defCR}`,
+              `Offensive CR: ${result.offCR}`,
+              `🎯 Final CR: **${result.finalCR}**`,
+              `🎖 Proficiency Bonus: +${result.profBonus}`,
+            ].join('\n'),
+          },
+        });
+      }
+
+      case SMR_COMMAND.name.toLowerCase(): {
+        const crs = interaction.data.options.find(o => o.name === 'crs')?.value;
+
+        try {
+          const result = evaluateEncounter(crs);
+
+          return new JsonResponse({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: {
+              content: [
+                `📊 **Suggested Mission Rating**`,
+                `🧟 Monster Count: ${result.monsterCount}`,
+                `💥 Total Base XP: ${result.totalXP}`,
+                `🔁 Multiplier: ×${result.multiplier}`,
+                `⚖️ Adjusted XP: ${result.adjustedXP}`,
+                `🧠 Suggested Party Level: **Level ${result.closestPartyLevel}** (budget: ${result.partyXPBudget})`,
+              ].join('\n'),
+            },
+          });
+        } catch (err) {
+          console.error('SMR error:', err);
+          return new JsonResponse({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: {
+              content: `⚠️ Error: ${err.message || 'Invalid input.'}`,
+            },
+          });
+        }
+      }
+
       // case MEME_COMMAND.name.toLowerCase(): {
       //   const cuteUrl = await getCuteUrl();
       //   return new JsonResponse({

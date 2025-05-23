@@ -119,3 +119,30 @@ export const INVEST_COMMAND = {
     },
   ],
 };
+
+export const EVALUATE_COMMAND = {
+  name: 'evaluate',
+  description: 'Evaluate a monster’s estimated challenge rating.',
+  options: [
+    { type: 4, name: 'ac', description: 'Armor Class', required: true },
+    { type: 4, name: 'hp', description: 'Hit Points', required: true },
+    { type: 4, name: 'atk', description: 'Attack Bonus', required: true },
+    { type: 4, name: 'dpr', description: 'Damage per Round (avg. across 3)', required: true },
+    { type: 4, name: 'save', description: 'Save DC (if caster)', required: true },
+    { type: 5, name: 'caster', description: 'Is the monster a caster?', required: true },
+  ],
+};
+
+export const SMR_COMMAND = {
+  name: 'smr',
+  description: 'Get the suggested mission level for a group of CRs.',
+  options: [
+    {
+      type: 3, // STRING
+      name: 'crs',
+      description: 'Comma-separated list of CRs (e.g., 1, 1/2, 1/2, 2).',
+      required: true,
+    },
+  ],
+};
+
