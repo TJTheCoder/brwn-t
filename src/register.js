@@ -7,6 +7,7 @@ import {
   WITHDRAW_COMMAND,
   MOONMATCH_COMMAND,
   ROULETTE_COMMAND,
+  INVEST_COMMAND,
 } from './commands.js';
 import dotenv from 'dotenv';
 import process from 'node:process';
@@ -66,6 +67,7 @@ const response = await fetch(url, {
     WITHDRAW_COMMAND,
     MOONMATCH_COMMAND,
     ROULETTE_COMMAND,
+    INVEST_COMMAND,
   ]),
 });
 

@@ -101,3 +101,21 @@ export const ROULETTE_COMMAND = {
   ],
 };
 
+export const INVEST_COMMAND = {
+  name: 'invest',
+  description: 'Invest credits into a NASDAQ stock.',
+  options: [
+    {
+      type: 4, // INTEGER
+      name: 'amount',
+      description: 'Amount of credits to invest.',
+      required: true,
+    },
+    {
+      type: 3, // STRING
+      name: 'symbol',
+      description: 'NASDAQ stock symbol (e.g., AAPL).',
+      required: true,
+    },
+  ],
+};
