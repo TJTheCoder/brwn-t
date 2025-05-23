@@ -383,6 +383,16 @@ router.post('/', async (request, env) => {
         }
       }
 
+      // case MEME_COMMAND.name.toLowerCase(): {
+      //   const cuteUrl = await getCuteUrl();
+      //   return new JsonResponse({
+      //     type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+      //     data: {
+      //       content: cuteUrl,
+      //     },
+      //   });
+      // }
+
       default:
         return new JsonResponse({ error: 'Unknown command' }, { status: 400 });
     }
