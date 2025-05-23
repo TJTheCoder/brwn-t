@@ -9,6 +9,7 @@ import {
   ROULETTE_COMMAND,
   EVALUATE_COMMAND,
   SMR_COMMAND,
+  ROLL_COMMAND,
 } from './commands.js';
 import dotenv from 'dotenv';
 import process from 'node:process';
@@ -70,6 +71,7 @@ const response = await fetch(url, {
     ROULETTE_COMMAND,
     EVALUATE_COMMAND,
     SMR_COMMAND,
+    ROLL_COMMAND,
   ]),
 });
 

@@ -19,12 +19,14 @@ import {
   ROULETTE_COMMAND,
   EVALUATE_COMMAND,
   SMR_COMMAND,
+  ROLL_COMMAND,
 } from './commands.js';
 import { getCuteUrl } from './reddit.js';
 import { InteractionResponseFlags } from 'discord-interactions';
 import { 
   evaluateMonster,
   evaluateEncounter,
+  rollExpression,
  } from './evaluate.js';
 
 class JsonResponse extends Response {
@@ -443,6 +445,42 @@ router.post('/', async (request, env) => {
             type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
             data: {
               content: `⚠️ Error: ${err.message || 'Invalid input.'}`,
+            },
+          });
+        }
+      }
+
+      case ROLL_COMMAND.name.toLowerCase(): {
+        const opts = Object.fromEntries(interaction.data.options.map(o => [o.name, o.value]));
+        const { expression, threshold, repeats = 1 } = opts;
+
+        try {
+          const results = [];
+          let successCount = 0;
+
+          for (let i = 0; i < repeats; i++) {
+            const { total, breakdown } = rollExpression(expression);
+            const passed = threshold !== undefined && total >= threshold;
+            if (passed) successCount++;
+            results.push(`🎲 **Roll ${i + 1}** → ${total} (${breakdown.join(' + ')})${threshold !== undefined ? passed ? ' ✅' : ' ❌' : ''}`);
+          }
+
+          const summary = threshold !== undefined
+            ? `\n🎯 **Passed ${successCount} out of ${repeats} threshold checks (${threshold})**`
+            : '';
+
+          return new JsonResponse({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: {
+              content: results.join('\n') + summary,
+            },
+          });
+        } catch (err) {
+          console.error('Roll error:', err);
+          return new JsonResponse({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: {
+              content: `⚠️ Error: ${err.message || 'Invalid roll expression.'}`,
             },
           });
         }

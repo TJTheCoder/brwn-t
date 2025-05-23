@@ -126,3 +126,28 @@ export const SMR_COMMAND = {
     },
   ],
 };
+
+export const ROLL_COMMAND = {
+  name: 'roll',
+  description: 'Roll dice using an expression with optional advantage/disadvantage.',
+  options: [
+    {
+      type: 3, // STRING
+      name: 'expression',
+      description: 'The roll expression (e.g., 1d6+3, a2d20-1).',
+      required: true,
+    },
+    {
+      type: 4, // INTEGER
+      name: 'threshold',
+      description: 'Optional threshold to test success against.',
+      required: false,
+    },
+    {
+      type: 4, // INTEGER
+      name: 'repeats',
+      description: 'How many times to repeat the roll expression.',
+      required: false,
+    },
+  ],
+};

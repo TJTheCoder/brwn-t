@@ -81,3 +81,59 @@ export function evaluateEncounter(crString) {
   };
 }
 
+function rollDie(sides, adv = 0) {
+  if (adv === 0) return Math.floor(Math.random() * sides) + 1;
+  const r1 = Math.floor(Math.random() * sides) + 1;
+  const r2 = Math.floor(Math.random() * sides) + 1;
+  return adv === 1 ? Math.max(r1, r2) : Math.min(r1, r2);
+}
+
+export function rollExpression(expr) {
+  const tokens = expr
+    .replace(/\s+/g, '')
+    .match(/([ad]?[\d]*d\d+|[+-]?\d+)/gi);
+
+  if (!tokens) throw new Error('Invalid expression');
+
+  let total = 0;
+  let breakdown = [];
+
+  for (let token of tokens) {
+    let sign = 1;
+    if (token.startsWith('+')) token = token.slice(1);
+    if (token.startsWith('-')) {
+      sign = -1;
+      token = token.slice(1);
+    }
+
+    let adv = 0;
+    if (token.startsWith('a')) {
+      adv = 1;
+      token = token.slice(1);
+    } else if (token.startsWith('d')) {
+      adv = -1;
+      token = token.slice(1);
+    }
+
+    if (token.includes('d')) {
+      const [countStr, sidesStr] = token.split('d');
+      const count = parseInt(countStr || '1', 10);
+      const sides = parseInt(sidesStr, 10);
+      const rolls = [];
+
+      for (let i = 0; i < count; i++) {
+        const result = rollDie(sides, adv);
+        rolls.push(result);
+        total += result * sign;
+      }
+
+      breakdown.push(`${sign === -1 ? '-' : ''}${adv === 1 ? 'a' : adv === -1 ? 'd' : ''}${count}d${sides} [${rolls.join(', ')}]`);
+    } else {
+      const flat = parseInt(token, 10);
+      total += flat * sign;
+      breakdown.push(`${sign * flat}`);
+    }
+  }
+
+  return { total, breakdown };
+}
