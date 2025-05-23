@@ -126,12 +126,3 @@ export const SMR_COMMAND = {
     },
   ],
 };
-
-export const AUTOBATTLE_COMMAND = {
-  name: 'autobattle',
-  description: 'Run a round-by-round CR-based battle between two sides.',
-  options: [
-    { type: 3, name: 'blue', description: 'CRs for blue side', required: true },
-    { type: 3, name: 'red', description: 'CRs for red side', required: true },
-  ],
-};

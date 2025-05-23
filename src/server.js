@@ -19,7 +19,6 @@ import {
   ROULETTE_COMMAND,
   EVALUATE_COMMAND,
   SMR_COMMAND,
-  AUTOBATTLE_COMMAND,
 } from './commands.js';
 import { getCuteUrl } from './reddit.js';
 import { InteractionResponseFlags } from 'discord-interactions';
@@ -394,44 +393,6 @@ router.post('/', async (request, env) => {
             type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
             data: {
               content: `⚠️ Internal error while processing your roulette spin.`,
-            },
-          });
-        }
-      }
-
-      case INVEST_COMMAND.name.toLowerCase(): {
-        const options = interaction.data?.options || [];
-        const symbol = options.find(o => o.name === 'symbol')?.value?.toUpperCase();
-
-        if (!symbol) {
-          return new JsonResponse({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              content: `❌ You must provide a stock symbol.`,
-            },
-          });
-        }
-
-        try {
-          const apiKey = env.STOCK_API_KEY;
-          const response = await fetch(
-            `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${symbol}&apikey=${apiKey}`
-          );
-          const data = await response.json();
-
-          return new JsonResponse({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              content: `📊 Global Quote for **${symbol}**:\n\`\`\`json\n${JSON.stringify(data, null, 2)}\n\`\`\``,
-              allowed_mentions: { parse: [] },
-            },
-          });
-        } catch (err) {
-          console.error('Error fetching quote from Alpha Vantage:', err);
-          return new JsonResponse({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              content: `⚠️ Failed to fetch stock data.`,
             },
           });
         }
