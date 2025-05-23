@@ -101,25 +101,6 @@ export const ROULETTE_COMMAND = {
   ],
 };
 
-export const INVEST_COMMAND = {
-  name: 'invest',
-  description: 'Invest credits into a NASDAQ stock.',
-  options: [
-    {
-      type: 4, // INTEGER
-      name: 'amount',
-      description: 'Amount of credits to invest.',
-      required: true,
-    },
-    {
-      type: 3, // STRING
-      name: 'symbol',
-      description: 'NASDAQ stock symbol (e.g., AAPL).',
-      required: true,
-    },
-  ],
-};
-
 export const EVALUATE_COMMAND = {
   name: 'evaluate',
   description: 'Evaluate a monster’s estimated challenge rating.',
@@ -146,3 +127,11 @@ export const SMR_COMMAND = {
   ],
 };
 
+export const AUTOBATTLE_COMMAND = {
+  name: 'autobattle',
+  description: 'Run a round-by-round CR-based battle between two sides.',
+  options: [
+    { type: 3, name: 'blue', description: 'CRs for blue side', required: true },
+    { type: 3, name: 'red', description: 'CRs for red side', required: true },
+  ],
+};

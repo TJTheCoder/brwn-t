@@ -17,9 +17,9 @@ import {
   WITHDRAW_COMMAND,
   MOONMATCH_COMMAND,
   ROULETTE_COMMAND,
-  INVEST_COMMAND,
   EVALUATE_COMMAND,
   SMR_COMMAND,
+  AUTOBATTLE_COMMAND,
 } from './commands.js';
 import { getCuteUrl } from './reddit.js';
 import { InteractionResponseFlags } from 'discord-interactions';
