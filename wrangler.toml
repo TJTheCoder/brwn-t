@@ -1,4 +1,4 @@
-name = "awwbot"
+name = "brwn-t"
 main = "./src/server.js"
 compatibility_date="2023-05-18"
 
@@ -6,3 +6,8 @@ compatibility_date="2023-05-18"
 # DISCORD_TOKEN
 # DISCORD_PUBLIC_KEY
 # DISCORD_APPLICATION_ID
+
+[[kv_namespaces]]
+binding = "USER_DATA"                    # What your Worker calls it (e.g., env.USER_DATA)
+id = "7576c81fec73464bab72be187563e20a"  # Copy this from the dashboard
+

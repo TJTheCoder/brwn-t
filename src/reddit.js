@@ -40,4 +40,4 @@ export async function getCuteUrl() {
   return randomPost;
 }
 
-export const redditUrl = 'https://www.reddit.com/r/aww/hot.json';
+export const redditUrl = 'https://www.reddit.com/r/dndmemes/hot.json';

@@ -1,6 +1,17 @@
-import { AWW_COMMAND, INVITE_COMMAND } from './commands.js';
+import {
+  MEME_COMMAND,
+  INVITE_COMMAND,
+  REGISTER_COMMAND,
+  PROFILE_COMMAND,
+  DEPOSIT_COMMAND,
+  WITHDRAW_COMMAND,
+  MOONMATCH_COMMAND,
+  ROULETTE_COMMAND,
+} from './commands.js';
 import dotenv from 'dotenv';
 import process from 'node:process';
+import { REST } from '@discordjs/rest';
+import { Routes } from 'discord-api-types/v10';
 
 /**
  * This file is meant to be run from the command line, and is not used by the
@@ -22,11 +33,23 @@ if (!applicationId) {
   );
 }
 
+// Delete all global commands before registering per-guild ones
+const rest = new REST({ version: '10' }).setToken(token);
+
+try {
+  await rest.put(Routes.applicationCommands(applicationId), { body: [] });
+  console.log('✅ Successfully deleted all global commands.');
+} catch (err) {
+  console.error('❌ Failed to delete global commands:', err);
+}
+
 /**
  * Register all commands globally.  This can take o(minutes), so wait until
  * you're sure these are the commands you want.
  */
-const url = `https://discord.com/api/v10/applications/${applicationId}/commands`;
+// const url = `https://discord.com/api/v10/applications/${applicationId}/commands`;
+const guildId = process.env.DISCORD_GUILD_ID; // Add this to .dev.vars
+const url = `https://discord.com/api/v10/applications/${applicationId}/guilds/${guildId}/commands`;
 
 const response = await fetch(url, {
   headers: {
@@ -34,7 +57,16 @@ const response = await fetch(url, {
     Authorization: `Bot ${token}`,
   },
   method: 'PUT',
-  body: JSON.stringify([AWW_COMMAND, INVITE_COMMAND]),
+  body: JSON.stringify([
+    MEME_COMMAND,
+    INVITE_COMMAND,
+    REGISTER_COMMAND,
+    PROFILE_COMMAND,
+    DEPOSIT_COMMAND,
+    WITHDRAW_COMMAND,
+    MOONMATCH_COMMAND,
+    ROULETTE_COMMAND,
+  ]),
 });
 
 if (response.ok) {
