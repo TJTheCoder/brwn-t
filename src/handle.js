@@ -536,15 +536,18 @@ export async function handleInteraction(interaction, env) {
 
     // === MODE: list ===
     if (mode === 'list') {
-        const list = Object.keys(macroMap);
-        return new JsonResponse({
+    const entries = Object.entries(macroMap);
+    return new JsonResponse({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: {
-            content: list.length
-            ? `📜 **Your Macros:**\n- ${list.join('\n- ')}`
+        content: entries.length
+            ? `📜 **Your Macros:**\n` +
+            entries
+                .map(([key, val]) => `- \`${key}\`: ${val}`)
+                .join('\n')
             : `📭 You don't have any macros yet.`,
         },
-        });
+    });
     }
 
     // === MODE: delete ===
