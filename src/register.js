@@ -1,16 +1,4 @@
-import {
-  MEME_COMMAND,
-  INVITE_COMMAND,
-  REGISTER_COMMAND,
-  PROFILE_COMMAND,
-  DEPOSIT_COMMAND,
-  WITHDRAW_COMMAND,
-  MOONMATCH_COMMAND,
-  ROULETTE_COMMAND,
-  EVALUATE_COMMAND,
-  SMR_COMMAND,
-  ROLL_COMMAND,
-} from './commands.js';
+import { ALL_COMMANDS } from './commands.js';
 import dotenv from 'dotenv';
 import process from 'node:process';
 import { REST } from '@discordjs/rest';
@@ -60,19 +48,7 @@ const response = await fetch(url, {
     Authorization: `Bot ${token}`,
   },
   method: 'PUT',
-  body: JSON.stringify([
-    MEME_COMMAND,
-    INVITE_COMMAND,
-    REGISTER_COMMAND,
-    PROFILE_COMMAND,
-    DEPOSIT_COMMAND,
-    WITHDRAW_COMMAND,
-    MOONMATCH_COMMAND,
-    ROULETTE_COMMAND,
-    EVALUATE_COMMAND,
-    SMR_COMMAND,
-    ROLL_COMMAND,
-  ]),
+  body: JSON.stringify(ALL_COMMANDS),
 });
 
 if (response.ok) {
