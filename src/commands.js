@@ -149,6 +149,12 @@ export const ROLL_COMMAND = {
       description: 'How many times to repeat the roll expression.',
       required: false,
     },
+    {
+      type: 5, // BOOLEAN
+      name: 'sum',
+      description: 'If true, displays the total sum of all rolls.',
+      required: false,
+    },
   ],
 };
 

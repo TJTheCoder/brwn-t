@@ -57,9 +57,13 @@ function parseOptionsFromCommand(_commandName, text) {
     const mentionMatch = /^<@(\d+)>$/.exec(value);
     if (mentionMatch) return { name, value: mentionMatch[1] };
 
+    if (/^(true|false)$/i.test(value)) {
+    return { name, value: value.toLowerCase() === 'true' };
+    }
+
     const numVal = Number(value);
     if (!isNaN(numVal) && /^\d+(\.\d+)?$/.test(value)) {
-      return { name, value: numVal };
+    return { name, value: numVal };
     }
 
     return { name, value };
@@ -68,14 +72,23 @@ function parseOptionsFromCommand(_commandName, text) {
 
 export async function simulateMacroExecution(lines, interaction, env) {
   const results = [];
+  const rawResults = [];
 
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed.startsWith('/')) continue;
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].trim();
+    if (!line.startsWith('/')) continue;
 
-    const [name, ...args] = trimmed.slice(1).split(/\s+/);
+    // === Inject $count(...) substitutions ===
+    line = line.replace(/\$count\((.+?)\)/g, (_, needle) => {
+      const joined = rawResults.join('\n');
+      const count = joined.split(needle).length - 1;
+      return count.toString();
+    });
+
+    const [name, ...args] = line.slice(1).split(/\s+/);
     const fakeOptions = parseOptionsFromCommand(name, args.join(' ')) || [];
 
+    // Build resolved users if needed
     const userOptions = fakeOptions.filter(o => o.name === 'user' && /^\d+$/.test(o.value));
     const resolvedUsers = {};
     for (const opt of userOptions) {
@@ -88,10 +101,7 @@ export async function simulateMacroExecution(lines, interaction, env) {
 
     const fakeInteraction = {
       ...interaction,
-      data: {
-        name,
-        options: fakeOptions,
-      },
+      data: { name, options: fakeOptions },
       resolved: userOptions.length > 0 ? { users: resolvedUsers } : undefined,
     };
 
@@ -100,8 +110,10 @@ export async function simulateMacroExecution(lines, interaction, env) {
       const json = await response.json();
       const content = json?.data?.content || '[no output]';
       results.push(content);
+      rawResults.push(content);
     } catch (err) {
       results.push(`⚠️ Error: ${err.message}`);
+      rawResults.push('');
     }
   }
 
@@ -511,27 +523,40 @@ export async function handleInteraction(interaction, env) {
 
     case ROLL_COMMAND.name.toLowerCase(): {
     const opts = Object.fromEntries(interaction.data.options.map(o => [o.name, o.value]));
-    const { expression, threshold, repeats = 1 } = opts;
+    const { expression, threshold, repeats = 1, sum = false } = opts;
 
     try {
         const results = [];
         let successCount = 0;
+        let totalSum = 0;
 
         for (let i = 0; i < repeats; i++) {
         const { total, breakdown } = rollExpression(expression);
         const passed = threshold !== undefined && total >= threshold;
         if (passed) successCount++;
-        results.push(`🎲 **Roll ${i + 1}** → ${total} (${breakdown.join(' + ')})${threshold !== undefined ? passed ? ' ✅' : ' ❌' : ''}`);
+        totalSum += total;
+
+        results.push(
+            `🎲 **Roll ${i + 1}** → ${total} (${breakdown.join(' + ')})${
+            threshold !== undefined ? (passed ? ' ✅' : ' ❌') : ''
+            }`
+        );
         }
 
-        const summary = threshold !== undefined
-        ? `\n🎯 **Passed ${successCount} out of ${repeats} threshold checks (${threshold})**`
-        : '';
+        const summary = [];
+
+        if (threshold !== undefined) {
+        summary.push(`🎯 Passed ${successCount} out of ${repeats} threshold checks (${threshold})`);
+        }
+
+        if (sum === true) {
+        summary.push(`🧮 Total Sum: ${totalSum}`);
+        }
 
         return new JsonResponse({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: {
-            content: results.join('\n') + summary,
+            content: results.join('\n') + (summary.length ? `\n\n${summary.join('\n')}` : ''),
         },
         });
     } catch (err) {
