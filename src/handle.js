@@ -196,6 +196,15 @@ export async function handleInteraction(interaction, env) {
     const amount = interaction.data.options.find(o => o.name === 'amount')?.value;
     const key = `${userId}.txt`;
 
+    if (typeof amount !== 'number' || isNaN(amount)) {
+    return new JsonResponse({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+        content: `❌ Invalid or missing amount.`,
+        },
+    });
+    }
+
     if (amount <= 0) {
         return new JsonResponse({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
@@ -227,6 +236,15 @@ export async function handleInteraction(interaction, env) {
     const userId = interaction.member?.user.id || interaction.user?.id;
     const amount = interaction.data.options.find(o => o.name === 'amount')?.value;
     const key = `${userId}.txt`;
+
+    if (typeof amount !== 'number' || isNaN(amount)) {
+    return new JsonResponse({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+        content: `❌ Invalid or missing amount.`,
+        },
+    });
+    }
 
     if (amount <= 0) {
         return new JsonResponse({
