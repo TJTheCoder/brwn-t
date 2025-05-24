@@ -1,0 +1,17 @@
+#!/bin/bash
+
+echo "Registering commands..."
+npm run register
+
+if [ $? -ne 0 ]; then
+  echo "Command registration failed."
+  exit 1
+fi
+
+echo "Publishing to Cloudflare..."
+npm run publish
+
+if [ $? -ne 0 ]; then
+  echo "Publish failed."
+  exit 1
+fi

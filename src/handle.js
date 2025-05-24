@@ -40,14 +40,12 @@ function parseOptionsFromCommand(_commandName, text) {
     const raw = match[2];
     const strVal = raw.startsWith('"') ? raw.slice(1, -1) : raw;
 
-    // Handle user mentions: <@123456789>
     const mentionMatch = /^<@(\d+)>$/.exec(strVal);
     if (mentionMatch) {
       options.push({ name, value: mentionMatch[1] });
       continue;
     }
 
-    // Try to cast to number
     const numVal = Number(strVal);
     const value = !isNaN(numVal) && /^\d+(\.\d+)?$/.test(strVal) ? numVal : strVal;
 
@@ -67,7 +65,6 @@ export async function simulateMacroExecution(lines, interaction, env) {
     const [name, ...args] = trimmed.slice(1).split(/\s+/);
     const fakeOptions = parseOptionsFromCommand(name, args.join(' ')) || [];
 
-    // Simulate resolved users if user: <@ID> was passed
     const userOptions = fakeOptions.filter(o => o.name === 'user' && /^\d+$/.test(o.value));
     const resolvedUsers = {};
     for (const opt of userOptions) {
@@ -90,17 +87,10 @@ export async function simulateMacroExecution(lines, interaction, env) {
     try {
       const response = await handleInteraction(fakeInteraction, env);
       const json = await response.json();
-      let content = json?.data?.content || '[no output]';
-
-      // Only wrap in triple backticks if NOT already wrapped and is multiline
-      const isWrapped = content.trim().startsWith('```') && content.trim().endsWith('```');
-      if (!isWrapped && content.includes('\n')) {
-        content = `\`\`\`\n${content}\n\`\`\``;
-      }
-
-      results.push(`🧾 /${name} ${args.join(' ')}\n${content}`);
+      const content = json?.data?.content || '[no output]';
+      results.push(content);
     } catch (err) {
-      results.push(`🧾 /${name} ${args.join(' ')}\n⚠️ Error: ${err.message}`);
+      results.push(`⚠️ Error: ${err.message}`);
     }
   }
 
@@ -169,7 +159,7 @@ export async function handleInteraction(interaction, env) {
         const value = await env.USER_DATA.get(key);
 
         const content = value
-        ? `🪪 **Profile for <@${userId}>:**\n\`\`\`\n${value}\n\`\`\``
+        ? `🪪 **Profile for <@${userId}>:**\n${value}`
         : `❌ No profile found for that user.`;
 
         return new JsonResponse({
@@ -578,6 +568,15 @@ export async function handleInteraction(interaction, env) {
         }
     }
 
+    // === MODE: wipe ===
+    if (mode === 'wipe') {
+    await env.USER_DATA.delete(key);
+    return new JsonResponse({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { content: `🧼 All macros deleted.` },
+    });
+    }
+
     // === CREATE/UPDATE ===
     if (commands !== undefined) {
         macroMap[name] = commands;
@@ -611,10 +610,11 @@ export async function handleInteraction(interaction, env) {
     return new JsonResponse({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: {
-        content: `▶️ Executed macro \`${name}\`:\n\`\`\`\n${outputs.join('\n\n')}\n\`\`\``,
+        content: `▶️ Executed macro \`${name}\`:\n\n${outputs.join('\n\n')}`,
         },
     });
     }
+
 
     // case MEME_COMMAND.name.toLowerCase(): {
     //   const cuteUrl = await getCuteUrl();

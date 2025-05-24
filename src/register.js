@@ -29,9 +29,9 @@ const rest = new REST({ version: '10' }).setToken(token);
 
 try {
   await rest.put(Routes.applicationCommands(applicationId), { body: [] });
-  console.log('✅ Successfully deleted all global commands.');
+  console.log('Successfully deleted all global commands.');
 } catch (err) {
-  console.error('❌ Failed to delete global commands:', err);
+  console.error('Failed to delete global commands:', err);
 }
 
 /**

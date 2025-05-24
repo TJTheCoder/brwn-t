@@ -171,11 +171,12 @@ export const MACRO_COMMAND = {
     {
       type: 3, // STRING
       name: 'mode',
-      description: 'Optional mode: list or delete.',
+      description: 'Special edit modes.',
       required: false,
       choices: [
         { name: 'list', value: 'list' },
         { name: 'delete', value: 'delete' },
+        { name: 'wipe', value: 'wipe' },
       ],
     },
   ],
