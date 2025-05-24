@@ -31,28 +31,39 @@ class JsonResponse extends Response {
 }
 
 function parseOptionsFromCommand(_commandName, text) {
-  const regex = /(\w+):\s*("[^"]+"|<@\d+>|[^\s"]+)/g;
+  const tokens = text.trim().split(/\s+/);
   const options = [];
-  let match;
+  let currentName = null;
+  let currentValueParts = [];
 
-  while ((match = regex.exec(text))) {
-    const name = match[1];
-    const raw = match[2];
-    const strVal = raw.startsWith('"') ? raw.slice(1, -1) : raw;
-
-    const mentionMatch = /^<@(\d+)>$/.exec(strVal);
-    if (mentionMatch) {
-      options.push({ name, value: mentionMatch[1] });
-      continue;
+  for (const token of tokens) {
+    if (token.endsWith(':')) {
+      if (currentName) {
+        options.push({ name: currentName, value: currentValueParts.join(' ') });
+        currentValueParts = [];
+      }
+      currentName = token.slice(0, -1);
+    } else if (currentName) {
+      currentValueParts.push(token);
     }
-
-    const numVal = Number(strVal);
-    const value = !isNaN(numVal) && /^\d+(\.\d+)?$/.test(strVal) ? numVal : strVal;
-
-    options.push({ name, value });
   }
 
-  return options.length > 0 ? options : undefined;
+  if (currentName) {
+    options.push({ name: currentName, value: currentValueParts.join(' ') });
+  }
+
+  // Clean up values (type detection + mention parsing)
+  return options.map(({ name, value }) => {
+    const mentionMatch = /^<@(\d+)>$/.exec(value);
+    if (mentionMatch) return { name, value: mentionMatch[1] };
+
+    const numVal = Number(value);
+    if (!isNaN(numVal) && /^\d+(\.\d+)?$/.test(value)) {
+      return { name, value: numVal };
+    }
+
+    return { name, value };
+  });
 }
 
 export async function simulateMacroExecution(lines, interaction, env) {
@@ -599,22 +610,40 @@ export async function handleInteraction(interaction, env) {
     // === EXECUTE ===
     const macro = macroMap[name];
     if (!macro) {
-        return new JsonResponse({
-        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: {
-            content: `❌ No macro found with the name \`${name}\`.`,
-        },
-        });
-    }
-
-    const lines = macro.split(';').map(s => s.trim()).filter(Boolean);
-    const outputs = await simulateMacroExecution(lines, interaction, env);
-
     return new JsonResponse({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: {
-        content: `▶️ Executed macro \`${name}\`:\n\n${outputs.join('\n\n')}`,
+        content: `❌ No macro found with the name \`${name}\`.`,
         },
+    });
+    }
+
+    const varsRaw = options.find(o => o.name === 'vars')?.value;
+
+    const varMap = {};
+    if (varsRaw) {
+    const regex = /(\w+)\s*=\s*([^=]+?)(?=\s+\w+\s*=|$)/g;
+    let match;
+    while ((match = regex.exec(varsRaw)) !== null) {
+        const [, key, value] = match;
+        varMap[key] = value.trim();
+    }
+    }
+
+    // Replace ?x-style placeholders
+    const expanded = macro.replace(/\?(\w+)/g, (_, v) =>
+    varMap[v] !== undefined ? varMap[v] : `?${v}`
+    );
+
+    // Execute each command in order
+    const lines = expanded.split(';').map(s => s.trim()).filter(Boolean);
+    const outputs = await simulateMacroExecution(lines, interaction, env);
+
+    return new JsonResponse({
+    type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+    data: {
+        content: `▶️ Executed macro \`${name}\`:\n\n${outputs.join('\n\n')}`,
+    },
     });
     }
 

@@ -179,6 +179,12 @@ export const MACRO_COMMAND = {
         { name: 'wipe', value: 'wipe' },
       ],
     },
+    {
+      type: 3, // STRING
+      name: 'vars',
+      description: 'Variable substitutions in format x=10 y=name.',
+      required: false,
+    },
   ],
 };
 
