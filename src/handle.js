@@ -11,6 +11,7 @@ import {
   EVALUATE_COMMAND,
   SMR_COMMAND,
   ROLL_COMMAND,
+  MACRO_COMMAND,
 } from './commands.js';
 import { getCuteUrl } from './reddit.js';
 import { 
@@ -27,6 +28,83 @@ class JsonResponse extends Response {
     };
     super(jsonBody, init);
   }
+}
+
+function parseOptionsFromCommand(_commandName, text) {
+  const regex = /(\w+):\s*("[^"]+"|<@\d+>|[^\s"]+)/g;
+  const options = [];
+  let match;
+
+  while ((match = regex.exec(text))) {
+    const name = match[1];
+    const raw = match[2];
+    const strVal = raw.startsWith('"') ? raw.slice(1, -1) : raw;
+
+    // Handle user mentions: <@123456789>
+    const mentionMatch = /^<@(\d+)>$/.exec(strVal);
+    if (mentionMatch) {
+      options.push({ name, value: mentionMatch[1] });
+      continue;
+    }
+
+    // Try to cast to number
+    const numVal = Number(strVal);
+    const value = !isNaN(numVal) && /^\d+(\.\d+)?$/.test(strVal) ? numVal : strVal;
+
+    options.push({ name, value });
+  }
+
+  return options.length > 0 ? options : undefined;
+}
+
+export async function simulateMacroExecution(lines, interaction, env) {
+  const results = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('/')) continue;
+
+    const [name, ...args] = trimmed.slice(1).split(/\s+/);
+    const fakeOptions = parseOptionsFromCommand(name, args.join(' ')) || [];
+
+    // Simulate resolved users if user: <@ID> was passed
+    const userOptions = fakeOptions.filter(o => o.name === 'user' && /^\d+$/.test(o.value));
+    const resolvedUsers = {};
+    for (const opt of userOptions) {
+      resolvedUsers[opt.value] = {
+        id: opt.value,
+        username: `@User${opt.value}`,
+        global_name: `@User${opt.value}`,
+      };
+    }
+
+    const fakeInteraction = {
+      ...interaction,
+      data: {
+        name,
+        options: fakeOptions,
+      },
+      resolved: userOptions.length > 0 ? { users: resolvedUsers } : undefined,
+    };
+
+    try {
+      const response = await handleInteraction(fakeInteraction, env);
+      const json = await response.json();
+      let content = json?.data?.content || '[no output]';
+
+      // Only wrap in triple backticks if NOT already wrapped and is multiline
+      const isWrapped = content.trim().startsWith('```') && content.trim().endsWith('```');
+      if (!isWrapped && content.includes('\n')) {
+        content = `\`\`\`\n${content}\n\`\`\``;
+      }
+
+      results.push(`🧾 /${name} ${args.join(' ')}\n${content}`);
+    } catch (err) {
+      results.push(`🧾 /${name} ${args.join(' ')}\n⚠️ Error: ${err.message}`);
+    }
+  }
+
+  return results;
 }
 
 export async function handleInteraction(interaction, env) {
@@ -446,6 +524,96 @@ export async function handleInteraction(interaction, env) {
         },
         });
     }
+    }
+
+    case MACRO_COMMAND.name.toLowerCase(): {
+    const userId = interaction.member?.user.id || interaction.user?.id;
+    const options = interaction.data.options || [];
+
+    const name = options.find(o => o.name === 'name')?.value;
+    const commands = options.find(o => o.name === 'commands')?.value;
+    const mode = options.find(o => o.name === 'mode')?.value;
+
+    const key = `${userId}_macro.txt`;
+    const raw = await env.USER_DATA.get(key) || '';
+
+    const macroMap = Object.fromEntries(
+        raw.split('\n').filter(Boolean).map(line => {
+        const [n, ...rest] = line.split('=');
+        return [n.trim(), rest.join('=').trim()];
+        })
+    );
+
+    // === MODE: list ===
+    if (mode === 'list') {
+        const list = Object.keys(macroMap);
+        return new JsonResponse({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+            content: list.length
+            ? `📜 **Your Macros:**\n- ${list.join('\n- ')}`
+            : `📭 You don't have any macros yet.`,
+        },
+        });
+    }
+
+    // === MODE: delete ===
+    if (mode === 'delete') {
+        if (macroMap[name]) {
+        delete macroMap[name];
+        const updated = Object.entries(macroMap)
+            .map(([k, v]) => `${k}=${v}`)
+            .join('\n');
+        await env.USER_DATA.put(key, updated);
+
+        return new JsonResponse({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: { content: `🗑️ Macro \`${name}\` deleted.` },
+        });
+        } else {
+        return new JsonResponse({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: { content: `❌ No macro found with the name \`${name}\`.` },
+        });
+        }
+    }
+
+    // === CREATE/UPDATE ===
+    if (commands !== undefined) {
+        macroMap[name] = commands;
+        const updated = Object.entries(macroMap)
+        .map(([k, v]) => `${k}=${v}`)
+        .join('\n');
+        await env.USER_DATA.put(key, updated);
+
+        return new JsonResponse({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+            content: `💾 Macro \`${name}\` saved successfully.`,
+        },
+        });
+    }
+
+    // === EXECUTE ===
+    const macro = macroMap[name];
+    if (!macro) {
+        return new JsonResponse({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+            content: `❌ No macro found with the name \`${name}\`.`,
+        },
+        });
+    }
+
+    const lines = macro.split(';').map(s => s.trim()).filter(Boolean);
+    const outputs = await simulateMacroExecution(lines, interaction, env);
+
+    return new JsonResponse({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+        content: `▶️ Executed macro \`${name}\`:\n\`\`\`\n${outputs.join('\n\n')}\n\`\`\``,
+        },
+    });
     }
 
     // case MEME_COMMAND.name.toLowerCase(): {

@@ -152,6 +152,37 @@ export const ROLL_COMMAND = {
   ],
 };
 
+export const MACRO_COMMAND = {
+  name: 'macro',
+  description: 'Create, update, run, list, or delete a macro.',
+  options: [
+    {
+      type: 3, // STRING
+      name: 'name',
+      description: 'Name of the macro.',
+      required: true,
+    },
+    {
+      type: 3, // STRING
+      name: 'commands',
+      description: 'The command sequence to save (semicolon-separated).',
+      required: false,
+    },
+    {
+      type: 3, // STRING
+      name: 'mode',
+      description: 'Optional mode: list or delete.',
+      required: false,
+      choices: [
+        { name: 'list', value: 'list' },
+        { name: 'delete', value: 'delete' },
+      ],
+    },
+  ],
+};
+
+
+
 export const ALL_COMMANDS = [
   MEME_COMMAND,
   INVITE_COMMAND,
@@ -164,4 +195,5 @@ export const ALL_COMMANDS = [
   EVALUATE_COMMAND,
   SMR_COMMAND,
   ROLL_COMMAND,
+  MACRO_COMMAND,
 ];
