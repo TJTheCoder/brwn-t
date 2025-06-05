@@ -194,7 +194,18 @@ export const MACRO_COMMAND = {
   ],
 };
 
-
+export const BLACKJACK_COMMAND = {
+  name: 'blackjack',
+  description: 'Play blackjack against the dealer.',
+  options: [
+    {
+      type: 4, // INTEGER
+      name: 'amount',
+      description: 'Amount of credits to bet.',
+      required: true,
+    },
+  ],
+};
 
 export const ALL_COMMANDS = [
   MEME_COMMAND,
@@ -209,4 +220,5 @@ export const ALL_COMMANDS = [
   SMR_COMMAND,
   ROLL_COMMAND,
   MACRO_COMMAND,
+  BLACKJACK_COMMAND,
 ];

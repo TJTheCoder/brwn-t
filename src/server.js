@@ -32,7 +32,8 @@ router.post('/', async (request, env) => {
     return new Response('Bad request signature.', { status: 401 });
   }
 
-  if (interaction.type === InteractionType.APPLICATION_COMMAND) {
+  if (interaction.type === InteractionType.APPLICATION_COMMAND ||
+      interaction.type === InteractionType.MESSAGE_COMPONENT) {
     return await handleInteraction(interaction, env);
   }
 
