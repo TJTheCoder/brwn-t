@@ -133,20 +133,19 @@ export async function handleInteraction(interaction, env) {
 
         switch (commandName) {
             case MEME_COMMAND.name.toLowerCase(): {
+            try {
             const cuteUrl = await getCuteUrl();
             return new JsonResponse({
                 type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
                 data: { content: cuteUrl },
             });
-            }
-            
-            case INVITE_COMMAND.name.toLowerCase(): {
-            const applicationId = env.DISCORD_APPLICATION_ID;
-            const INVITE_URL = `https://discord.com/oauth2/authorize?client_id=${applicationId}&scope=applications.commands`;
+            } catch (err) {
+            console.error('Meme fetch error:', err);
             return new JsonResponse({
                 type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-                data: { content: INVITE_URL },
+                data: { content: '⚠️ Failed to fetch meme.' },
             });
+            }
             }
 
             case REGISTER_COMMAND.name.toLowerCase(): {
