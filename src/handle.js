@@ -323,6 +323,14 @@ export async function handleInteraction(interaction, env) {
 
                 const options = interaction.data?.options || [];
                 const amount = options.find(o => o.name === 'amount')?.value;
+                const moon = options.find(o => o.name === 'moon')?.value ?? 1;
+
+                if (moon < 1 || moon > 6) {
+                return new JsonResponse({
+                    type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+                    data: { content: `❌ Moon number must be between 1 and 6.` },
+                });
+                }
 
                 if (amount == null || amount <= 0) {
                 return new JsonResponse({
@@ -344,7 +352,7 @@ export async function handleInteraction(interaction, env) {
 
                 // 🎲 Roll and count moons
                 const rolls = [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
-                const moons = rolls.filter(r => r === 1).length;
+                const moons = rolls.filter(r => r === moon).length;
 
                 // 💰 Compute reward/loss
                 let reward = 0;
@@ -366,7 +374,7 @@ export async function handleInteraction(interaction, env) {
                 return new JsonResponse({
                 type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
                 data: {
-                    content: `🎲 You rolled: [${rolls.join(', ')}]\n${resultLine}\n💼 Your new balance is ${newBalance} credits.`,
+                    content: `🎲 You rolled: [${rolls.join(', ')}]\nYour moon number: **${moon}**\n${resultLine}\n💼 Your new balance is ${newBalance} credits.`,
                 },
                 });
             } catch (err) {

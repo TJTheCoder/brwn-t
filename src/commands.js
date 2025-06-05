@@ -75,6 +75,13 @@ export const MOONMATCH_COMMAND = {
       description: 'Amount of credits to gamble.',
       required: true,
     },
+    {
+      type: 4, // INTEGER
+      name: 'moon',
+      description: 'Which number (1–6) you want your moon to be.',
+      required: false,
+      choices: [1, 2, 3, 4, 5, 6].map(n => ({ name: String(n), value: n })),
+    },
   ],
 };
 
