@@ -224,11 +224,11 @@ export async function handleInteraction(interaction, env) {
             });
             }
 
-            if (amount <= 0) {
+            if (amount < 0) {
                 return new JsonResponse({
                 type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
                 data: {
-                    content: `❌ You must deposit a positive amount.`,
+                    content: `❌ You cannot deposit a negative amount.`,
                 },
                 });
             }
@@ -265,11 +265,11 @@ export async function handleInteraction(interaction, env) {
             });
             }
 
-            if (amount <= 0) {
+            if (amount < 0) {
                 return new JsonResponse({
                 type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
                 data: {
-                    content: `❌ You must withdraw a positive amount.`,
+                    content: `❌ You cannot withdraw a negative amount.`,
                 },
                 });
             }
@@ -332,11 +332,11 @@ export async function handleInteraction(interaction, env) {
                 });
                 }
 
-                if (amount == null || amount <= 0) {
+                if (amount == null || amount < 0) {
                 return new JsonResponse({
                     type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
                     data: {
-                    content: `❌ You must enter a positive amount to bet.`,
+                    content: `❌ You cannot bet a negative amount.`,
                     },
                 });
                 }
@@ -412,11 +412,11 @@ export async function handleInteraction(interaction, env) {
                 const amount = options.find(o => o.name === 'amount')?.value;
                 const colorChoice = options.find(o => o.name === 'color')?.value?.toLowerCase();
 
-                if (amount == null || amount <= 0) {
+                if (amount == null || amount < 0) {
                 return new JsonResponse({
                     type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
                     data: {
-                    content: `❌ You must bet a positive amount.`,
+                    content: `❌ You cannot bet a negative amount.`,
                     },
                 });
                 }
@@ -709,6 +709,9 @@ export async function handleInteraction(interaction, env) {
             const userId = interaction.member?.user.id || interaction.user?.id;
             const amount = interaction.data.options.find(o => o.name === 'amount')?.value;
             const key = `${userId}.txt`;
+            if (amount < 0) {
+                return new JsonResponse({ type: 4, data: { content: `❌ Cannot bet a negative amount.` } });
+            }
 
             const data = await env.USER_DATA.get(key);
             if (!data) {
